@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2E22">
+<meta name="description" content="Smart Meal — an AI kitchen companion for students. Cook 15-minute meals from the ingredients already in your fridge, track nutrition, and order only the missing bits.">
+<title>Smart Meal · Cook from your fridge</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+<script>
+  (function () {
+    try {
+      var raw = localStorage.getItem("smartmeal.app.v1");
+      var theme = raw ? JSON.parse(raw).theme : "light";
+      document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+    } catch (e) { document.documentElement.dataset.theme = "light"; }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<div class="auth-root" id="auth-root" hidden></div>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.svg" alt="Smart Meal logo" width="44" height="44">
+      <div class="brand-copy">
+        <b>Smart Meal</b>
+        <span>AI-powered cooking</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <span class="nav-label">Kitchen</span>
+        <button class="nav-item" data-action="go" data-page="dashboard"><span class="nav-ic" data-ic="grid"></span>Dashboard</button>
+        <button class="nav-item" data-action="go" data-page="fridge"><span class="nav-ic" data-ic="fridge"></span>My Fridge</button>
+        <button class="nav-item" data-action="go" data-page="recipes"><span class="nav-ic" data-ic="book"></span>Recipes</button>
+        <button class="nav-item" data-action="go" data-page="scanner"><span class="nav-ic" data-ic="camera"></span>Food Scanner</button>
+        <button class="nav-item" data-action="go" data-page="nutrition"><span class="nav-ic" data-ic="activity"></span>Nutrition</button>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Shop</span>
+        <button class="nav-item" data-action="go" data-page="basket"><span class="nav-ic" data-ic="bag"></span>Basket<span class="nav-badge hidden" id="basket-badge">0</span></button>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Growth</span>
+        <button class="nav-item" data-action="go" data-page="community"><span class="nav-ic" data-ic="users"></span>Community</button>
+        <button class="nav-item" data-action="go" data-page="pro"><span class="nav-ic" data-ic="spark"></span>Smart Meal Pro<span class="nav-tag">Rs 99</span></button>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Company</span>
+        <button class="nav-item" data-action="go" data-page="ops"><span class="nav-ic" data-ic="briefcase"></span>Operations</button>
+        <button class="nav-item" data-action="go" data-page="about"><span class="nav-ic" data-ic="info"></span>About the venture</button>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="side-promo">
+        <div class="side-promo-kicker">THE 6 PM RESCUE</div>
+        <p id="side-promo-text">3 recipes match your kitchen right now.</p>
+        <button class="side-promo-btn" data-action="cook-fridge">Find dinner</button>
+      </div>
+      <button class="user-chip" data-action="toggle-account">
+        <span class="avatar" id="side-avatar">R</span>
+        <span class="user-copy"><b id="side-name">Ramandeep</b><small id="side-role">Founder</small></span>
+        <span class="user-more" aria-hidden="true">⋯</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" data-action="close-sidebar" aria-hidden="true"></div>
+
+  <div class="main">
+    <div class="scroll-progress" aria-hidden="true"><i id="scroll-progress"></i></div>
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-btn" data-action="open-sidebar" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="crumb">
+          <span class="crumb-root">Smart Meal</span>
+          <span class="crumb-sep">/</span>
+          <span id="crumb-page">Dashboard</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="search-trigger" data-action="search-open" aria-label="Search (Cmd K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <span>Search recipes, ingredients…</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <span class="streak-chip" title="Cooking streak">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.7 7-6.5 0-4.5-4-6.5-5.5-11-2.5 2-3 4.5-2.5 6.5-1.5-.5-2.5-1.5-3-3-1.5 2-3 4.5-3 7.5C5 19.3 8 22 12 22z"/></svg>
+          <b id="top-streak">5</b><span>day</span>
+        </span>
+
+        <button class="trial-chip hidden" id="trial-chip" data-action="go" data-page="pro" title="Your free Pro hour">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/></svg>
+          <b data-trial-clock>60:00</b><span>free hour</span>
+        </button>
+
+        <button class="icon-btn theme-toggle" id="theme-toggle" data-action="toggle-theme" aria-label="Switch theme" title="Switch light / dark mode">
+          <svg class="ic-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+          <svg class="ic-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
+        </button>
+
+        <div class="pop-wrap">
+          <button class="icon-btn" data-action="toggle-lang" aria-label="Language" title="Language">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          </button>
+          <div class="popover lang-pop" id="lang-pop" hidden></div>
+        </div>
+
+        <button class="icon-btn" data-action="open-concierge" aria-label="Ask the kitchen" title="Ask the kitchen">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8"/><path d="M8 12h5"/></svg>
+        </button>
+
+        <div class="pop-wrap">
+          <button class="icon-btn" data-action="toggle-notif" aria-label="Notifications">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+          <div class="popover notif-pop" id="notif-pop" hidden></div>
+        </div>
+
+        <div class="pop-wrap">
+          <button class="avatar-btn" data-action="toggle-account" aria-label="Account">
+            <span class="avatar sm" id="top-avatar">R</span>
+          </button>
+          <div class="popover account-pop" id="account-pop" hidden></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/data.js"></script>
+<script src="js/i18n-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
